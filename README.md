@@ -65,6 +65,24 @@ run.cmd web --port=9090
 
 Then open [http://localhost:8080](http://localhost:8080) in a browser.
 
+## Python / Robot Framework setup
+
+Creates a virtual environment (`.venv`) and installs the packages from `requirements.txt` (Robot Framework and `requests`).
+
+Linux/macOS:
+
+```bash
+./setup.sh
+source .venv/bin/activate
+```
+
+Windows (cmd):
+
+```bat
+setup.cmd
+.venv\Scripts\activate.bat
+```
+
 ## Layout
 
 ```
