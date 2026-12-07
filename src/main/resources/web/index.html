@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator</title>
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    background: #1e1f24;
+  }
+  .calculator {
+    background: #2a2b31;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.5);
+    width: 280px;
+  }
+  .display {
+    background: #14151a;
+    color: #eee;
+    font-size: 2rem;
+    text-align: right;
+    padding: 14px 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+    min-height: 2rem;
+  }
+  .display.error { color: #ff6b6b; }
+  .keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  button {
+    border: none;
+    border-radius: 8px;
+    padding: 16px 0;
+    font-size: 1.1rem;
+    cursor: pointer;
+    background: #3a3b44;
+    color: #eee;
+    transition: filter .1s;
+  }
+  button:hover { filter: brightness(1.2); }
+  button:active { filter: brightness(.85); }
+  .op { background: #4f5665; }
+  .equals { background: #d19a3d; color: #14151a; }
+  .clear { background: #b5533c; }
+  .sqrt { background: #4f5665; }
+  .span2 { grid-column: span 2; }
+</style>
+</head>
+<body>
+<div class="calculator">
+  <div class="display" id="display">0</div>
+  <div class="keys">
+    <button class="clear span2" data-command="clear">C</button>
+    <button class="sqrt" data-command="sqrt">&#8730;</button>
+    <button class="op" data-command="op:/">&divide;</button>
+
+    <button data-command="digit:7">7</button>
+    <button data-command="digit:8">8</button>
+    <button data-command="digit:9">9</button>
+    <button class="op" data-command="op:*">&times;</button>
+
+    <button data-command="digit:4">4</button>
+    <button data-command="digit:5">5</button>
+    <button data-command="digit:6">6</button>
+    <button class="op" data-command="op:-">&minus;</button>
+
+    <button data-command="digit:1">1</button>
+    <button data-command="digit:2">2</button>
+    <button data-command="digit:3">3</button>
+    <button class="op" data-command="op:+">+</button>
+
+    <button data-command="digit:0">0</button>
+    <button data-command="decimal">.</button>
+    <button class="equals" data-command="equals">=</button>
+  </div>
+</div>
+<script>
+  const display = document.getElementById('display');
+
+  async function send(command) {
+    try {
+      const response = await fetch('/api', { method: 'POST', body: command });
+      const text = await response.text();
+      if (response.ok) {
+        display.textContent = text;
+        display.classList.toggle('error', text === 'Error');
+      } else {
+        display.textContent = 'Error';
+        display.classList.add('error');
+      }
+    } catch (e) {
+      display.textContent = 'Offline';
+      display.classList.add('error');
+    }
+  }
+
+  document.querySelectorAll('button[data-command]').forEach(button =>
+    button.addEventListener('click', () => send(button.dataset.command)));
+
+  document.addEventListener('keydown', event => {
+    const k = event.key;
+    if (k >= '0' && k <= '9') send('digit:' + k);
+    else if (k === '.' || k === ',') send('decimal');
+    else if (k === '+') send('op:+');
+    else if (k === '-') send('op:-');
+    else if (k === '*') send('op:*');
+    else if (k === '/') { event.preventDefault(); send('op:/'); }
+    else if (k === 'Enter' || k === '=') send('equals');
+    else if (k === 'Escape') send('clear');
+  });
+</script>
+</body>
+</html>
