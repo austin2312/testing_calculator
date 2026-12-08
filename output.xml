@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 7.5.1 (Python 3.12.14 on linux)" generated="2026-12-08T16:57:19.495011" rpa="false" schemaversion="5">
+<suite id="s1" name="Envtest" source="/tmp/envtest.robot">
+<test id="s1-t1" name="Dump Child Env" line="5">
+<kw name="Start Process" owner="Process">
+<msg time="2026-12-08T16:57:19.534498" level="INFO">Starting process:
+env</msg>
+<msg time="2026-12-08T16:57:19.535783" level="INFO">${h} = &lt;Popen: returncode: None args: 'env'&gt;</msg>
+<var>${h}</var>
+<arg>env</arg>
+<arg>shell=True</arg>
+<arg>stdout=/tmp/childenv.txt</arg>
+<arg>stderr=STDOUT</arg>
+<doc>Starts a new process on background.</doc>
+<status status="PASS" start="2026-12-08T16:57:19.533929" elapsed="0.001884"/>
+</kw>
+<kw name="Wait For Process" owner="Process">
+<msg time="2026-12-08T16:57:19.536199" level="INFO">Waiting for process to complete.</msg>
+<msg time="2026-12-08T16:57:19.552357" level="INFO">Process completed.</msg>
+<msg time="2026-12-08T16:57:19.552556" level="INFO">${res} = &lt;result object with rc 0&gt;</msg>
+<var>${res}</var>
+<arg>${h}</arg>
+<doc>Waits for the process to complete or to reach the given timeout.</doc>
+<status status="PASS" start="2026-12-08T16:57:19.535983" elapsed="0.016590"/>
+</kw>
+<status status="PASS" start="2026-12-08T16:57:19.533407" elapsed="0.019256"/>
+</test>
+<status status="PASS" start="2026-12-08T16:57:19.496156" elapsed="0.056789"/>
+</suite>
+<statistics>
+<total>
+<stat pass="1" fail="0" skip="0">All Tests</stat>
+</total>
+<tag>
+</tag>
+<suite>
+<stat name="Envtest" id="s1" pass="1" fail="0" skip="0">Envtest</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>
