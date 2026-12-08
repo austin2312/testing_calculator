@@ -83,6 +83,34 @@ setup.cmd
 .venv\Scripts\activate.bat
 ```
 
+## Testing
+
+Robot Framework tests for the Swing UI live in `tests/swing/`. They use
+[RemoteSwingLibrary](https://github.com/robotframework/RemoteSwingLibrary)
+(jar committed under `tests/swing/lib/`) to drive the running Swing app from plain Python Robot Framework —
+no Jython needed.
+
+Prerequisites: Java 11+, Python with the packages from `requirements.txt` (see setup above), and a display
+(or Xvfb) for the Swing app.
+
+Linux/macOS:
+
+```bash
+./setup.sh
+source .venv/bin/activate
+tests/swing/run.sh
+```
+
+Windows (cmd):
+
+```bat
+setup.cmd
+.venv\Scripts\activate.bat
+tests\swing\run.cmd
+```
+
+Results and logs are written to `tests/swing/results/`.
+
 ## Layout
 
 ```

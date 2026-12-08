@@ -1,3 +1,4 @@
 out/
 sources.txt
 .venv/
+tests/swing/results/
