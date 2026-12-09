@@ -1,3 +1,10 @@
 out/
 sources.txt
 .venv/
+remoteswing*
+
+*.log
+*.html
+*.out
+*.err
+output.xml

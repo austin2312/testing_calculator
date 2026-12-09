@@ -1,2 +1,3 @@
 robotframework>=6.1
 requests>=2.31
+robotframework-seleniumlibrary>=6.0
