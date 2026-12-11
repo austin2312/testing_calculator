@@ -90,15 +90,19 @@ Robot Framework test suites live under `tests/`:
 
 | Suite                | What it tests                                  | Tags                |
 |----------------------|------------------------------------------------|---------------------|
-| `tests/swing`        | Swing UI via RemoteSwingLibrary                | `swing`             |
-| `tests/web`          | Web UI via SeleniumLibrary                     | `web`, `selenium`   |
-| `tests/smoketest`    | Environment sanity checks for both frontends   | `smoke`, `swing`, `web`, `selenium` |
+| `tests/02_swing`     | Swing UI via RemoteSwingLibrary                | `swing`             |
+| `tests/03_web`       | Web UI via SeleniumLibrary                     | `web`, `selenium`   |
+| `tests/01_smoketest` | Environment sanity checks for both frontends   | `smoke`, `swing`, `web`, `selenium` |
 
 Prerequisites: Java 11+, a display for the Swing app (or Xvfb in CI), and the Python
 environment from the setup above. The Swing tests use
-[RemoteSwingLibrary](https://github.com/robotframework/RemoteSwingLibrary)
-(jar committed under `tests/swing/lib/`), which runs the keywords inside the Swing
-process — plain Python Robot Framework, no Jython needed.
+[RemoteSwingLibrary](https://github.com/robotframework/RemoteSwingLibrary);
+the patched jar is committed under `tests/02_swing/lib/` (jars are gitignored
+via `*.jar`; this one is re-included in `tests/02_swing/lib/.gitignore`). The
+patch doubles the backslashes of the invalid escape sequences in the bundled
+`RemoteSwingLibrary.py`/`swinglibrary.py`, which otherwise trigger
+`SyntaxWarning`s on import — string values are unchanged. It runs the keywords
+inside the Swing process — plain Python Robot Framework, no Jython needed.
 
 Run all suites (builds the app first if needed):
 
