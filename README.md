@@ -90,14 +90,19 @@ Robot Framework test suites live under `tests/`:
 
 | Suite                | What it tests                                  | Tags                |
 |----------------------|------------------------------------------------|---------------------|
-| `tests/swing`        | Swing UI via RemoteSwingLibrary                | `swing`             |
-| `tests/web`          | Web UI via SeleniumLibrary                     | `web`, `selenium`   |
-| `tests/smoketest`    | Environment sanity checks for both frontends   | `smoke`, `swing`, `web`, `selenium` |
+| `tests/02_swing`     | Swing UI via RemoteSwingLibrary                | `swing`             |
+| `tests/03_web`       | Web UI via SeleniumLibrary                     | `web`, `selenium`   |
+| `tests/01_smoketest` | Environment sanity checks for both frontends   | `smoke`, `swing`, `web`, `selenium` |
 
 Prerequisites: Java 11+, a display for the Swing app (or Xvfb in CI), and the Python
 environment from the setup above. The Swing tests use
 [RemoteSwingLibrary](https://github.com/robotframework/RemoteSwingLibrary)
-(jar committed under `tests/swing/lib/`), which runs the keywords inside the Swing
+(jar expected under `tests/02_swing/lib/`, excluded from git via `*.jar` —
+obtain `remoteswinglibrary-2.3.3.jar` from the
+[releases page](https://github.com/robotframework/RemoteSwingLibrary/releases);
+the two `SyntaxWarning`-causing invalid escape sequences in
+`RemoteSwingLibrary.py`/`swinglibrary.py` are fixed by doubling the backslash
+if you want warning-free output), which runs the keywords inside the Swing
 process — plain Python Robot Framework, no Jython needed.
 
 Run all suites (builds the app first if needed):
