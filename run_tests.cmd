@@ -7,7 +7,7 @@ if not exist out\ (
   if errorlevel 1 exit /b 1
 )
 
-robot --pythonpath remoteswinglibrary-2.3.2_modified.jar %* tests
+robot --pythonpath tests\swing\lib\remoteswinglibrary-2.3.3.jar --outputdir tests\results %* tests
 
 call cleanup.cmd keep_html
 endlocal

@@ -1,7 +1,7 @@
 out/
 sources.txt
 .venv/
-remoteswing*
+/remoteswing*
 
 *.log
 *.html

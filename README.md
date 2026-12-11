@@ -67,7 +67,8 @@ Then open [http://localhost:8080](http://localhost:8080) in a browser.
 
 ## Python / Robot Framework setup
 
-Creates a virtual environment (`.venv`) and installs the packages from `requirements.txt` (Robot Framework and `requests`).
+Creates a virtual environment (`.venv`) and installs the packages from `requirements.txt`
+(Robot Framework, `requests`, SeleniumLibrary).
 
 Linux/macOS:
 
@@ -83,6 +84,43 @@ setup.cmd
 .venv\Scripts\activate.bat
 ```
 
+## Testing
+
+Robot Framework test suites live under `tests/`:
+
+| Suite                | What it tests                                  | Tags                |
+|----------------------|------------------------------------------------|---------------------|
+| `tests/swing`        | Swing UI via RemoteSwingLibrary                | `swing`             |
+| `tests/web`          | Web UI via SeleniumLibrary                     | `web`, `selenium`   |
+| `tests/smoketest`    | Environment sanity checks for both frontends   | `smoke`, `swing`, `web`, `selenium` |
+
+Prerequisites: Java 11+, a display for the Swing app (or Xvfb in CI), and the Python
+environment from the setup above. The Swing tests use
+[RemoteSwingLibrary](https://github.com/robotframework/RemoteSwingLibrary)
+(jar committed under `tests/swing/lib/`), which runs the keywords inside the Swing
+process — plain Python Robot Framework, no Jython needed.
+
+Run all suites (builds the app first if needed):
+
+Linux/macOS:
+
+```bash
+./run_tests.sh
+# only the swing suite:
+./run_tests.sh --include swing
+```
+
+Windows (cmd):
+
+```bat
+run_tests.cmd
+:: only the swing suite:
+run_tests.cmd --include swing
+```
+
+Results and logs are written to `tests/results/`; `run_tests.cmd` deletes everything
+except the HTML reports afterwards (`cleanup.cmd`).
+
 ## Layout
 
 ```
@@ -93,6 +131,10 @@ src/main/java/calculator/
 └── web/WebCalculator.java    # JDK HttpServer + API
 src/main/resources/web/
 └── index.html                # web frontend (HTML/JS)
+tests/
+├── swing/                    # Swing UI tests (RemoteSwingLibrary + jar)
+├── web/                      # Web UI tests (SeleniumLibrary)
+└── smoketest/                # environment sanity checks
 ```
 
 ## Web API
