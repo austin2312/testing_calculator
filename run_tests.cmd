@@ -10,8 +10,8 @@ if not exist out\ (
 REM The RemoteSwingLibrary jar ships generated keyword documentation containing
 REM invalid escape sequences (\`, \$), which triggers SyntaxWarnings on import.
 REM Ignore exactly that warning message; all other warnings stay visible.
-set PYTHONWARNINGS=%PYTHONWARNINGS%;ignore:invalid escape:SyntaxWarning
-if "%PYTHONWARNINGS:~0,6%"=="ignore" set PYTHONWARNINGS=%PYTHONWARNINGS:~1%
+REM (If you rely on your own PYTHONWARNINGS filters, prepend them to this value.)
+set "PYTHONWARNINGS=ignore:invalid escape:SyntaxWarning"
 
 robot --pythonpath tests\swing\lib\remoteswinglibrary-2.3.3.jar --outputdir tests\results %* tests
 
