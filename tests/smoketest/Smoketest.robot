@@ -1,17 +1,19 @@
 *** Settings ***
-Resource	../web/web.resource
-Resource	../swing/swing.resource
+Resource           smoke.resource
+
 
 *** Test Cases ***
-robot framework works - builtin
-	Pass Execution	test has worked
-	
-open and close app - Selenium
-	[Tags]			web		selenium
-	[Teardown]		Close Browser
-	Open Browser	browser=headlessfirefox
-	
-open and close app - RemoteSwing
-	[Tags]				swing
-	[Teardown]			Ensure Application Should Close    10 s    System Exit    0
-	Start Application	calculator	java -cp out calculator.Main	timeout=360
+Robot Framework Works - Builtin
+    [Tags]    smoke
+    Pass Execution    test has worked
+
+Open And Close App - Selenium
+    [Tags]      web    selenium
+    Open Browser    browser=headlessfirefox
+	Close Browser
+
+Open And Close App - RemoteSwing
+    [Tags]      swing
+    Start Calculator
+    Select Window    Calculator
+	Close Calculator

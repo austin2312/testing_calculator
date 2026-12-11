@@ -1,3 +1,3 @@
 *** Settings ***
-Library			SeleniumLibrary
-Tags			web		selenium
+Resource           ../web/web.resource
+Resource           ../swing/swing.resource
