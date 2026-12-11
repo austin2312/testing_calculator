@@ -96,14 +96,13 @@ Robot Framework test suites live under `tests/`:
 
 Prerequisites: Java 11+, a display for the Swing app (or Xvfb in CI), and the Python
 environment from the setup above. The Swing tests use
-[RemoteSwingLibrary](https://github.com/robotframework/RemoteSwingLibrary)
-(jar expected under `tests/02_swing/lib/`, excluded from git via `*.jar` —
-obtain `remoteswinglibrary-2.3.3.jar` from the
-[releases page](https://github.com/robotframework/RemoteSwingLibrary/releases);
-the two `SyntaxWarning`-causing invalid escape sequences in
-`RemoteSwingLibrary.py`/`swinglibrary.py` are fixed by doubling the backslash
-if you want warning-free output), which runs the keywords inside the Swing
-process — plain Python Robot Framework, no Jython needed.
+[RemoteSwingLibrary](https://github.com/robotframework/RemoteSwingLibrary);
+the patched jar is committed under `tests/02_swing/lib/` (jars are gitignored
+via `*.jar`; this one is re-included in `tests/02_swing/lib/.gitignore`). The
+patch doubles the backslashes of the invalid escape sequences in the bundled
+`RemoteSwingLibrary.py`/`swinglibrary.py`, which otherwise trigger
+`SyntaxWarning`s on import — string values are unchanged. It runs the keywords
+inside the Swing process — plain Python Robot Framework, no Jython needed.
 
 Run all suites (builds the app first if needed):
 
