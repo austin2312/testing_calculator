@@ -181,14 +181,12 @@ public final class Calculator {
         if (errorState != null) {
             return errorState;
         }
-        String raw = currentInput.toString();
-        if (raw.startsWith("-") || raw.endsWith(".")) {
-            // a number under construction whose sign or decimal point would
-            // be invisible in the formatted value: show it as typed
-            // ("-0", "-4", "5.", "-0.", ...)
-            return raw;
-        }
-        return format(currentValue());
+        // While a number is being typed it is shown exactly as typed
+        // ("-123.3328000", "12.0000", "-0", "5."). Once the number is
+        // finished — an operator, '=' or sqrt was pressed — the buffer is
+        // replaced with the formatted value ("-123.3328", "12"), so showing
+        // the raw buffer gives formatted output at exactly the right moments.
+        return currentInput.toString();
     }
 
     public boolean hasError() {
