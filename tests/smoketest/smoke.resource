@@ -1,3 +1,2 @@
 *** Settings ***
-Library			SeleniumLibrary
-Tags			web		selenium
+Library           SeleniumLibrary
