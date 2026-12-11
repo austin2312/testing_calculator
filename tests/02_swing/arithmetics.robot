@@ -36,8 +36,24 @@ Basic Fractions
 	-10/9				-1.111111111111   
 	-15/9				-1.666666666667  
 
-Pressing Minus After An Operator Replaces The Operator
-    [Documentation]    	Known limitation: there is no +/- button, so pressing '-'
-    ...                	after an operator replaces it. '6 * - 4' is evaluated as '6 - 4'.
-    [Tags]            	known-limitation
-    6*-4				2
+Minus After An Operator Is A Sign
+    [Documentation]    	'-' pressed after an operator, before any digit of the next
+    ...                	number, is the sign of that number: '6 * - 4' is -24.
+    6*-4				-24
+    6+-4				2
+    6--4				10
+    6/-4				-1.5
+    6*-4+3				-21
+    2*-0.5				-1
+
+Double Minus Acts As Plus
+    [Documentation]    	A second '-' flips the sign back, so '--' acts as '+'.
+    6*--4				24
+    6---4				2
+
+Minus After Decimal Point Negates The Fraction
+    [Documentation]    	'. -' (a decimal point followed by '-', before any
+    ...                	fractional digit) negates the number under construction:
+    ...                	'. - 5' is -0.5.
+    .-5					-0.5
+    6*.-5				-3

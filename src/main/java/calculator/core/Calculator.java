@@ -57,6 +57,9 @@ public final class Calculator {
         if (currentInput.toString().equals("0")) {
             currentInput.setLength(0);
         }
+        if (currentInput.toString().equals("-0")) {
+            currentInput.setLength(1);
+        }
         if (currentInput.length() < 15) {
             currentInput.append(digit);
         }
@@ -78,6 +81,31 @@ public final class Calculator {
     public void setOperator(Operator operator) {
         if (errorState != null) {
             return;
+        }
+        if (isAwaitingOperand()) {
+            if (operator == Operator.SUBTRACT && signOrEmptyOperand()) {
+                // '-' right after an operator (or after a bare decimal
+                // point) with no digits of the next number yet is a sign,
+                // not a subtraction: 6 * - 4 = -24.
+                // Pressing '-' again flips the sign, so '--' acts as '+'
+                // and '. -' (before any fractional digit) negates the
+                // number under construction.
+                negateInput();
+                return;
+            }
+            if (pendingOperator != null) {
+                // '+', '*' or '/' while still awaiting the operand: replace
+                // the pending operator and drop a pending sign
+                // (6 * - + 3 = 9, same as 6 + 3).
+                pendingOperator = operator;
+                startNewNumber = true;
+                lastActionWasEquals = false;
+                currentInput = new StringBuilder(format(accumulator));
+                return;
+            }
+            // no pending operator (start of a calculation or right after
+            // '='): keep the classic behaviour, '-' starts/continues a
+            // subtraction chain
         }
         BigDecimal operand = currentValue();
         if (pendingOperator != null && !startNewNumber) {
@@ -141,11 +169,68 @@ public final class Calculator {
     }
 
     public String display() {
-        return errorState != null ? errorState : format(currentValue());
+        if (errorState != null) {
+            return errorState;
+        }
+        String raw = currentInput.toString();
+        if (raw.startsWith("-")) {
+            // a negative number under construction: show it as typed
+            // ("-0", "-0.", "-4", ...) instead of the formatted value,
+            // which would hide the not-yet-significant sign
+            return raw;
+        }
+        return format(currentValue());
     }
 
     public boolean hasError() {
         return errorState != null;
+    }
+
+    /**
+     * True while the next operand has not been entered yet: directly after an
+     * operator, or while the input under construction is still only a sign
+     * and/or a decimal point ("0", "0.", "-0", "-0.").
+     */
+    private boolean isAwaitingOperand() {
+        if (startNewNumber) {
+            return true;
+        }
+        String text = currentInput.toString();
+        return isEmptyOperandText(text);
+    }
+
+    /**
+     * True if '-' should act as a sign rather than an operator: either an
+     * operator is pending (the next operand has not been started, its display
+     * is only a placeholder) or the input under construction is still an
+     * empty form such as "0" or "0." (start of a calculation, or right after
+     * a bare decimal point).
+     */
+    private boolean signOrEmptyOperand() {
+        return pendingOperator != null || isEmptyOperandText(currentInput.toString());
+    }
+
+    private static boolean isEmptyOperandText(String text) {
+        return text.equals("0") || text.equals("0.")
+                || text.equals("-0") || text.equals("-0.");
+    }
+
+    /**
+     * Toggles the sign of the operand being entered. Called only while
+     * awaiting an operand, where the displayed value is a placeholder (either
+     * the stale accumulator or a freshly started "0"/"0.") — the buffer is
+     * reset to the canonical signed form so subsequently typed digits attach
+     * to the new number, not to the placeholder. The sign state is derived
+     * solely from whether the buffer already is the signed empty form
+     * ("-0"/"-0."); the sign of a stale placeholder value is irrelevant.
+     */
+    private void negateInput() {
+        String text = currentInput.toString();
+        boolean signedEmpty = text.equals("-0") || text.equals("-0.");
+        boolean hasPoint = signedEmpty ? text.equals("-0.") : text.indexOf(".") >= 0;
+        currentInput = new StringBuilder(signedEmpty ? (hasPoint ? "0." : "0")
+                                                     : "-" + (hasPoint ? "0." : "0"));
+        startNewNumber = false;
     }
 
     private BigDecimal currentValue() {
