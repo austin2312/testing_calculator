@@ -9,28 +9,30 @@ Digits 0-9 Are Displayed Correctly
         ${digit}       ${digit}
     END
 
-Typed Numbers Are Displayed Correctly
+Typed Numbers Are Displayed as is
     [Documentation]    Multi-digit input, including leading decimal point handling
     ...                and trailing zeros of the input.
     10                10
     109               109
     1.09              1.09
-    712834.800        712834.8
+    712834.800        712834.800
     9999999999        9999999999
 
-Negative Numbers Are Displayed Without Sign Until Equals Is Pressed
-    [Documentation]    While a subtraction is pending, the display shows only the
-    ...                magnitude; the sign appears once '=' is pressed.
-    -10                10
-    -22                22
-    -3.30              3.3
-    -9999999999        9999999999
+Typed Numbers Are Displayed as is with sign
+    [Documentation]    While a Number is being typed, the display shows the
+    ...                number with sign. Trailing zeroes after the decimal separator are not cut off yet.
+    -10                -10
+    -22                -22
+    -3.30              -3.30
+    -9999999999        -9999999999
+	
 
-Negative Numbers Are Displayed After Equals Is Pressed
-    [Documentation]    After '=', the result of the pending subtraction is shown
-    ...                including its sign.
+Trailing Zeroes After Decimal Separator Are Cut Off After Number Is Completed
+    [Documentation]    After '=', the Number is formatted
     [Template]        Verify Display After Input And Equals
     -10               -10
     -22               -22
     -3.30             -3.3
     -9999999999       -9999999999
+	712834.800        712834.8
+	1.09              1.09
