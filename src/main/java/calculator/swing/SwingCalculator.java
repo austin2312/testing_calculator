@@ -46,6 +46,7 @@ public final class SwingCalculator {
         JPanel panel = new JPanel(new BorderLayout(8, 8));
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
+        display.setName("display");
         display.setEditable(false);
         display.setHorizontalAlignment(SwingConstants.RIGHT);
         display.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 28));
@@ -77,7 +78,7 @@ public final class SwingCalculator {
 
         JPanel utilityRow = new JPanel(new GridLayout(1, 2, 6, 6));
         utilityRow.add(button("C", e -> clear()));
-        utilityRow.add(button("\u221A", e -> sqrt()));
+        utilityRow.add(button("sqrt", e -> sqrt()));
 
         panel.add(display, BorderLayout.NORTH);
         panel.add(keypad, BorderLayout.CENTER);
@@ -122,6 +123,7 @@ public final class SwingCalculator {
 
     private JButton button(String label, java.awt.event.ActionListener action) {
         JButton button = new JButton(label);
+        button.setName("button_" + label);
         button.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 18));
         button.setFocusPainted(false);
         button.addActionListener(action);
