@@ -40,6 +40,8 @@ public final class Calculator {
     private BigDecimal lastOperand;
     private boolean lastActionWasEquals;
     private boolean startNewNumber = true;
+    /** true once a digit or the decimal separator has been typed for the operand under construction */
+    private boolean operandStarted;
     private StringBuilder currentInput = new StringBuilder("0");
     private String errorState;
 
@@ -57,9 +59,13 @@ public final class Calculator {
         if (currentInput.toString().equals("0")) {
             currentInput.setLength(0);
         }
+        if (currentInput.toString().equals("-0")) {
+            currentInput.setLength(1);
+        }
         if (currentInput.length() < 15) {
             currentInput.append(digit);
         }
+        operandStarted = true;
     }
 
     public void decimalSeparator() {
@@ -73,11 +79,39 @@ public final class Calculator {
         if (currentInput.indexOf(".") < 0) {
             currentInput.append('.');
         }
+        operandStarted = true;
     }
 
     public void setOperator(Operator operator) {
         if (errorState != null) {
             return;
+        }
+        if (!operandStarted) {
+            String text = currentInput.toString();
+            if (operator == Operator.SUBTRACT
+                    && (pendingOperator != null || text.equals("0") || text.equals("-0"))) {
+                // '-' pressed before any digit of the operand under
+                // construction is the SIGN of that operand, not a
+                // subtraction: 6 * - 4 = -24. Each further '-' flips the
+                // sign, so '--' acts as '+' (4---4 = 0, 15----5 = 20). At
+                // the start of a calculation it makes the first operand
+                // negative (-16 * --4 = -64).
+                negateInput();
+                return;
+            }
+            if (pendingOperator != null) {
+                // '+', '*', '/' (or a '-' that cannot be a sign) while the
+                // operand has not been started: replace the pending operator
+                // and drop a pending sign (6 * - + 3 = 9, same as 6 + 3)
+                pendingOperator = operator;
+                startNewNumber = true;
+                lastActionWasEquals = false;
+                currentInput = new StringBuilder(format(accumulator));
+                return;
+            }
+            // no pending operator and no operand started (e.g. right after
+            // '='): classic behaviour — the operator continues the chain
+            // (6 * 4 = - 2 = 22)
         }
         BigDecimal operand = currentValue();
         if (pendingOperator != null && !startNewNumber) {
@@ -90,6 +124,7 @@ public final class Calculator {
         pendingOperator = operator;
         startNewNumber = true;
         lastActionWasEquals = false;
+        operandStarted = false;
         currentInput = new StringBuilder(format(accumulator));
     }
 
@@ -108,6 +143,7 @@ public final class Calculator {
         currentInput = new StringBuilder(format(result));
         startNewNumber = true;
         lastActionWasEquals = false;
+        operandStarted = false;
     }
 
     public void equals() {
@@ -136,16 +172,46 @@ public final class Calculator {
         lastOperand = null;
         lastActionWasEquals = false;
         startNewNumber = true;
+        operandStarted = false;
         currentInput = new StringBuilder("0");
         errorState = null;
     }
 
     public String display() {
-        return errorState != null ? errorState : format(currentValue());
+        if (errorState != null) {
+            return errorState;
+        }
+        String raw = currentInput.toString();
+        if (raw.startsWith("-") || raw.endsWith(".")) {
+            // a number under construction whose sign or decimal point would
+            // be invisible in the formatted value: show it as typed
+            // ("-0", "-4", "5.", "-0.", ...)
+            return raw;
+        }
+        return format(currentValue());
     }
 
     public boolean hasError() {
         return errorState != null;
+    }
+
+    /**
+     * Toggles the sign of the operand being entered. Called only while the
+     * operand has not been started, where the display is a placeholder
+     * (stale accumulator value, or an already-toggled "0"/"-0") — the buffer
+     * is reset to the canonical form with the flipped sign so subsequently
+     * typed digits attach to the new operand, not to the placeholder. The
+     * sign of a stale placeholder is deliberately irrelevant.
+     */
+    private void negateInput() {
+        String text = currentInput.toString();
+        if (text.equals("-0")) {
+            currentInput = new StringBuilder("0");
+        } else {
+            // "0", or a stale placeholder such as "6" or "-24"
+            currentInput = new StringBuilder("-0");
+        }
+        startNewNumber = false;
     }
 
     private BigDecimal currentValue() {
